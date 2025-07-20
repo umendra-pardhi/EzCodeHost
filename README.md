@@ -32,15 +32,12 @@ EzCodeHost is an all-in-one code editor and hosting platform. Easily create, edi
 
 ## 🛠 Tech Stack
 
-- **Frontend:** React, CodeMirror / Monaco Editor  
-- **Backend:** Node.js, Express.js  
+- **Frontend:** Next.js,  Monaco Editor  
+- **Backend:** Next.js  
 - **APIs:** GitHub API, Vercel API  
 - **Auth:** GitHub OAuth  
 - **Deployment:** GitHub Pages, Vercel
 
-## 🖼 Demo Screenshots
-
-> _Add screenshots or screen recordings here (optional)_
 
 ## 📦 Getting Started (for local development)
 
