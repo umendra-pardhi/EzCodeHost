@@ -53,7 +53,7 @@ export default function MonacoEditor({ value, language, onChange }: MonacoEditor
         monacoInstance.current = monaco.editor.create(editorRef.current, {
           value: value,
           language: language,
-          theme: theme === "dark" ? "vs-dark" : "vs-light", // Set theme based on app theme
+          theme: theme == "dark" ? "vs-dark" : "vs-light", // Set theme based on app theme
           minimap: { enabled: false },
           automaticLayout: true, // Resizes with parent container
           scrollBeyondLastLine: false,
@@ -75,7 +75,7 @@ export default function MonacoEditor({ value, language, onChange }: MonacoEditor
       console.log("MonacoEditor: useEffect cleanup - Disposing editor...")
       monacoInstance.current?.dispose()
     }
-  }, []) // Empty dependency array ensures this runs only once on mount
+  }, [theme]) // Empty dependency array ensures this runs only once on mount
 
   useEffect(() => {
     if (monacoInstance.current) {
