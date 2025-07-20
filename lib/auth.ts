@@ -16,7 +16,7 @@ export const authOptions: NextAuthOptions = {
         })(),
       authorization: {
         params: {
-          scope: "public_repo delete_repo read:user", // Request 'repo' scope for full access to private repos and 'user' for basic user info repo user
+          scope: "public_repo read:user user:email", // Request 'repo' scope for full access to private repos and 'user' for basic user info repo user scope: "public_repo delete_repo read:user user:email",
         },
       },
     }),
