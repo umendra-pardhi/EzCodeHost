@@ -31,7 +31,7 @@ import {
   Info,
   Rocket,
 } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useTheme } from "next-themes"
 import Link from "next/link" // Import Link
+import { toast } from "sonner"
 
 interface GitHubRepo {
   name: string
@@ -52,7 +53,7 @@ interface GitHubRepo {
 
 export default function HomePage() {
   const { data: session, status } = useSession()
-  const { toast } = useToast()
+
   const router = useRouter()
   const { theme, setTheme } = useTheme()
 
@@ -82,12 +83,12 @@ export default function HomePage() {
       const sortedRepos = data.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
       setRepos(sortedRepos)
     } catch (error: any) {
-      console.error("Failed to fetch repositories:", error)
-      toast({
-        title: "Error",
-        description: error.message || "Failed to fetch repositories.",
-        variant: "destructive",
-      })
+      // console.error("Failed to fetch repositories:", error)
+      
+
+      toast.error(error.message || "Failed to fetch repositories.")
+
+
     } finally {
       setIsLoadingRepos(false)
     }
@@ -101,11 +102,13 @@ export default function HomePage() {
 
   const handleCreateRepo = async () => {
     if (!newRepoName.trim()) {
-      toast({
-        title: "Repository name required",
-        description: "Please enter a name for the new repository.",
-        variant: "warning",
-      })
+      
+
+      toast.warning("Repository name required", {
+          description: "Please enter a name for the new repository.",
+        })
+
+
       return
     }
 
@@ -129,18 +132,17 @@ export default function HomePage() {
       if (!res.ok) {
         const errorMessage = data.error || `Error creating repository: ${res.statusText}`
         setCreateRepoError(errorMessage) // Set error for dialog
-        toast({
-          title: "Creation Failed",
+        
+              toast.error("Creation Failed", {
           description: errorMessage,
-          variant: "destructive",
         })
+
         return // Stop execution on error
       }
 
       // If res.ok, 'data' contains the success response
       const newRepoData = data
-      toast({
-        title: "Success",
+      toast.success("Success",{
         description: `Repository "${newRepoData.full_name}" created successfully!`,
       })
       setIsCreateRepoModalOpen(false)
@@ -150,13 +152,11 @@ export default function HomePage() {
       router.push(`/editor/${newRepoData.full_name}`)
     } catch (error: any) {
       // This catch block will now primarily handle network errors or JSON parsing errors
-      console.error("Failed to create repository (network/parsing error):", error)
+      // console.error("Failed to create repository (network/parsing error):", error)
       const errorMessage = error.message || "An unexpected error occurred during repository creation."
       setCreateRepoError(errorMessage) // Set error for dialog
-      toast({
-        title: "Creation Failed",
+      toast.error("Creation Failed",{
         description: errorMessage,
-        variant: "destructive",
       })
     } finally {
       setIsCreatingRepo(false)
@@ -188,20 +188,26 @@ export default function HomePage() {
         throw new Error(errorData.error || `Error deleting repository: ${res.statusText}`)
       }
 
-      toast({
-        title: "Success",
+      toast.success("Success",{
         description: `Repository "${repoToDeleteFullName}" deleted successfully!`,
       })
       setIsDeleteRepoConfirmModalOpen(false)
       setRepoToDeleteFullName(null)
       await fetchRepos()
     } catch (error: any) {
-      console.error("Failed to delete repository:", error)
-      toast({
-        title: "Deletion Failed",
-        description: error.message || "Failed to delete repository.",
-        variant: "destructive",
-      })
+      // console.error("Failed to delete repository:", error)
+      setIsDeleteRepoConfirmModalOpen(false)
+      setRepoToDeleteFullName(null)
+      toast.error("Deletion Failed", {
+          description: error.message || "Failed to delete repository.",
+          action: {
+            label: "Grant Permission",
+            onClick: () => console.log("delete"),
+          },
+        })
+
+        
+
     } finally {
       setIsDeletingRepo(false)
     }

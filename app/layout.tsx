@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 // import { SessionProvider } from "next-auth/react"
 
 import { Providers } from "@/components/providers"
+import { Toaster } from "@/components/ui/sonner"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -29,6 +30,7 @@ export default function RootLayout({
         <Providers>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             {children}
+             <Toaster position="top-right" richColors />
           </ThemeProvider>
         </Providers>
       </body>

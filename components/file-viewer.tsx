@@ -249,8 +249,8 @@ const getFileType = (filename: string) => {
 }
 
 export const FileViewer: React.FC<FileViewerProps> = ({ file, onEditorChange, isLoading }) => {
-  console.log("FileViewer: Received file prop:", file)
-  console.log("FileViewer: isLoading prop:", isLoading)
+  // console.log("FileViewer: Received file prop:", file)
+  // console.log("FileViewer: isLoading prop:", isLoading)
 
   if (isLoading) {
     return (
@@ -350,7 +350,7 @@ export const FileViewer: React.FC<FileViewerProps> = ({ file, onEditorChange, is
       )
     case "text":
     default:
-      console.log("FileViewer: Rendering MonacoEditor with content:", file.content?.substring(0, 100) + "...") // Log first 100 chars
+      // console.log("FileViewer: Rendering MonacoEditor with content:", file.content?.substring(0, 100) + "...") // Log first 100 chars
       return (
         <MonacoEditor
           key={file.path} // Crucial: Force re-mount when file path changes

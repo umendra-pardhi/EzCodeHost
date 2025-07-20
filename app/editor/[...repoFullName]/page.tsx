@@ -7,7 +7,6 @@ import type { ReactElement } from "react"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
-import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -56,6 +55,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+import { toast } from "sonner"
+
 interface GitHubRepo {
   name: string
   full_name: string
@@ -84,7 +85,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
   const fullRepoName = unwrappedRepoFullNameArray.join("/")
 
   const { data: session, status } = useSession()
-  const { toast } = useToast()
+
   const router = useRouter()
   const { theme, setTheme } = useTheme() // Initialize useTheme
 
@@ -139,7 +140,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const activeFile = useMemo(() => {
     const file = openTabs.find((tab) => tab.path === activeTabPath) || null
-    console.log("EditorPage: activeFile (for FileViewer) updated:", file)
+    // console.log("EditorPage: activeFile (for FileViewer) updated:", file)
     return file
   }, [openTabs, activeTabPath])
 
@@ -169,12 +170,10 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       })
       setRepoContents(sortedRootContents)
     } catch (error: any) {
-      console.error("Failed to fetch repository contents:", error)
-      toast({
-        title: "Error",
-        description: error.message || "Failed to fetch repository contents.",
-        variant: "destructive",
-      })
+      // console.error("Failed to fetch repository contents:", error)
+
+      toast.error( error.message || "Failed to fetch repository contents.");
+
     } finally {
       setIsLoadingContents(false)
     }
@@ -191,12 +190,8 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       const data = await res.json()
       setGitHubPagesStatus(data)
     } catch (error: any) {
-      console.error("Failed to fetch GitHub Pages status:", error)
-      toast({
-        title: "Error",
-        description: error.message || "Failed to fetch GitHub Pages status.",
-        variant: "destructive",
-      })
+      // console.error("Failed to fetch GitHub Pages status:", error)
+      toast.error(error.message || "Failed to fetch GitHub Pages status.")
       setGitHubPagesStatus(null)
     } finally {
       setIsLoadingPagesStatus(false)
@@ -213,12 +208,8 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       const data = await res.json()
       setRepos(data)
     } catch (error: any) {
-      console.error("Failed to fetch repositories:", error)
-      toast({
-        title: "Error",
-        description: error.message || "Failed to fetch repositories.",
-        variant: "destructive",
-      })
+      // console.error("Failed to fetch repositories:", error)
+      toast.error( error.message || "Failed to fetch repositories.")
     } finally {
       setIsLoadingRepos(false)
     }
@@ -252,33 +243,33 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleFileSelect = useCallback(
     async (file: GitHubContent) => {
-      console.log("handleFileSelect: Clicked file:", file)
-      console.log("handleFileSelect: Current selectedRepo:", selectedRepo)
+      // console.log("handleFileSelect: Clicked file:", file)
+      // console.log("handleFileSelect: Current selectedRepo:", selectedRepo)
 
       if (file.type === "dir") {
-        console.log("handleFileSelect: It's a directory, not opening as file.")
+        // console.log("handleFileSelect: It's a directory, not opening as file.")
         return
       }
 
       const existingTab = openTabs.find((tab) => tab.path === file.path)
 
       if (existingTab) {
-        console.log("handleFileSelect: File already open, activating existing tab:", file.path)
+        // console.log("handleFileSelect: File already open, activating existing tab:", file.path)
         setActiveTabPath(file.path)
         return
       }
 
       setIsLoadingFileContent(true)
-      console.log("handleFileSelect: Fetching file content for:", file.path)
+      // console.log("handleFileSelect: Fetching file content for:", file.path)
       try {
         const res = await fetch(`/api/github/file?repo=${selectedRepo}&path=${file.path}`)
         if (!res.ok) {
           const errorData = await res.json()
-          console.error("handleFileSelect: API response not OK:", res.status, errorData)
+          // console.error("handleFileSelect: API response not OK:", res.status, errorData)
           throw new Error(errorData.error || `Error fetching file: ${res.statusText}`)
         }
         const data = await res.json()
-        console.log("handleFileSelect: Received file data from API:", data)
+        // console.log("handleFileSelect: Received file data from API:", data)
 
         const newOpenFile: OpenFile = {
           ...file,
@@ -286,25 +277,21 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
           originalContent: data.content || "",
           download_url: data.download_url,
         }
-        console.log("handleFileSelect: New OpenFile object:", newOpenFile)
+        // console.log("handleFileSelect: New OpenFile object:", newOpenFile)
 
         setOpenTabs((prevTabs) => {
           const updatedTabs = [...prevTabs, newOpenFile]
-          console.log("handleFileSelect: Updated openTabs:", updatedTabs)
+          // console.log("handleFileSelect: Updated openTabs:", updatedTabs)
           return updatedTabs
         })
         setActiveTabPath(file.path)
-        console.log("handleFileSelect: Active tab path set to:", file.path)
+        // console.log("handleFileSelect: Active tab path set to:", file.path)
       } catch (error: any) {
-        console.error("handleFileSelect: Failed to open file:", error)
-        toast({
-          title: "Error",
-          description: error.message || "Failed to open file.",
-          variant: "destructive",
-        })
+        // console.error("handleFileSelect: Failed to open file:", error)
+        toast.error(error.message || "Failed to open file.")
       } finally {
         setIsLoadingFileContent(false)
-        console.log("handleFileSelect: Finished loading file content.")
+        // console.log("handleFileSelect: Finished loading file content.")
       }
     },
     [openTabs, selectedRepo, toast],
@@ -346,10 +333,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
         }
 
         const data = await res.json()
-        toast({
-          title: "Success",
-          description: `File "${file.name}" saved successfully!`,
-        })
+        toast.success(`File "${file.name}" saved successfully!`)
 
         // Update the tab's original content and SHA to reflect saved state
         setOpenTabs((prevTabs) =>
@@ -371,12 +355,8 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
           return updatedTabs
         })
       } catch (error: any) {
-        console.error("Failed to save and close file:", error)
-        toast({
-          title: "Error",
-          description: error.message || "Failed to save and close file.",
-          variant: "destructive",
-        })
+        // console.error("Failed to save and close file:", error)
+        toast.error(error.message || "Failed to save and close file.");
       } finally {
         setIsSaving(false)
         setIsCloseConfirmModalOpen(false) // Close the modal
@@ -443,17 +423,14 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleSave = useCallback(async () => {
     if (!activeFile || activeFile.type !== "file" || activeFile.isLivePreview) {
-      toast({
-        title: "No editable file selected",
+      toast.warning( "No editable file selected",{
         description: "Please select an editable file to save.",
-        variant: "warning",
       })
       return
     }
 
     if (activeFile.content === activeFile.originalContent) {
-      toast({
-        title: "No changes detected",
+      toast.info( "No changes detected",{
         description: "File content is identical to the original. No save needed.",
       })
       return
@@ -480,22 +457,15 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       }
 
       const data = await res.json()
-      toast({
-        title: "Success",
-        description: `File "${activeFile.name}" saved successfully!`,
-      })
+      toast.success( `File "${activeFile.name}" saved successfully!`)
       setOpenTabs((prevTabs) =>
         prevTabs.map((tab) =>
           tab.path === activeFile.path ? { ...tab, originalContent: activeFile.content, sha: data.content.sha } : tab,
         ),
       )
     } catch (error: any) {
-      console.error("Failed to save file:", error)
-      toast({
-        title: "Error",
-        description: error.message || "Failed to save file.",
-        variant: "destructive",
-      })
+      // console.error("Failed to save file:", error)
+      toast.error( error.message || "Failed to save file.")
     } finally {
       setIsSaving(false)
     }
@@ -518,30 +488,32 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleDeployToVercel = () => {
     if (!selectedRepo) {
-      toast({
-        title: "No repository selected",
-        description: "Please select a GitHub repository to deploy.",
-        variant: "warning",
-      })
+      toast.warning( "Please select a GitHub repository to deploy.")
       return
     }
 
     const deployUrl = `https://vercel.com/new/clone?repository-url=https://github.com/${selectedRepo}`
     window.open(deployUrl, "_blank")
 
-    toast({
-      title: "Deploying to Vercel",
+    toast.info("Deploying to Vercel",{
       description: "Opening Vercel deployment page in a new tab. Follow the steps there to deploy your repository.",
     })
+
+//     const promise = () => new Promise((resolve) => setTimeout(() => resolve({ name: 'Vercel' }), 5000));
+
+// toast.promise(promise, {
+//   loading: 'Deploying to Vercel...',
+//   success: (data) => {
+//     return `Opening Vercel deployment page in a new tab. Follow the steps there to deploy your repository.`;
+//   },
+//   error: 'Error',
+// });
+
   }
 
   const handleDeployToGitHubPages = async () => {
     if (!selectedRepo) {
-      toast({
-        title: "No repository selected",
-        description: "Please select a GitHub repository to deploy.",
-        variant: "warning",
-      })
+      toast.warning("Please select a GitHub repository to deploy.")
       return
     }
 
@@ -563,8 +535,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       }
 
       const data = await res.json()
-      toast({
-        title: "GitHub Pages Deployed!",
+      toast.success( "GitHub Pages Deployed!",{
         description: (
           <>
             Your site is being deployed. It may take a few minutes to become live.
@@ -578,11 +549,10 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       })
       setGitHubPagesStatus({ isActive: true, html_url: data.html_url, status: "building" })
     } catch (error: any) {
-      console.error("Failed to deploy to GitHub Pages:", error)
-      toast({
-        title: "Deployment Failed",
+      // console.error("Failed to deploy to GitHub Pages:", error)
+      toast.error( "Deployment Failed",{
         description: error.message || "Failed to deploy to GitHub Pages.",
-        variant: "destructive",
+        
       })
     } finally {
       setIsDeployingPages(false)
@@ -591,11 +561,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleRebuildGitHubPages = async () => {
     if (!selectedRepo) {
-      toast({
-        title: "No repository selected",
-        description: "Please select a GitHub repository to rebuild.",
-        variant: "warning",
-      })
+      toast.warning("Please select a GitHub repository to rebuild.")
       return
     }
 
@@ -617,18 +583,16 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       }
 
       const data = await res.json()
-      toast({
-        title: "GitHub Pages Rebuild Triggered!",
+      toast.info( "GitHub Pages Rebuild Triggered!",{
         description: `A new build for your GitHub Pages site has been triggered. Status: ${data.status}`,
       })
       // Update status to building, as a rebuild was just initiated
       setGitHubPagesStatus((prev) => (prev ? { ...prev, status: "building" } : null))
     } catch (error: any) {
-      console.error("Failed to rebuild GitHub Pages:", error)
-      toast({
-        title: "Rebuild Failed",
+      // console.error("Failed to rebuild GitHub Pages:", error)
+      toast.error( "Rebuild Failed",{
         description: error.message || "Failed to rebuild GitHub Pages.",
-        variant: "destructive",
+        
       })
     } finally {
       setIsDeployingPages(false)
@@ -637,26 +601,23 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleCreateContent = async () => {
     if (!selectedRepo) {
-      toast({
-        title: "No repository selected",
+      toast.warning( "No repository selected",{
         description: "Please select a GitHub repository first.",
-        variant: "warning",
+        
       })
       return
     }
     if (!newContentName.trim()) {
-      toast({
-        title: "Name required",
+      toast.warning( "Name required",{
         description: `Please enter a name for the new ${newContentType}.`,
-        variant: "warning",
+        
       })
       return
     }
     if (newContentType === "file" && newFileContent === undefined) {
-      toast({
-        title: "Content required",
+      toast.warning( "Content required",{
         description: "Please enter initial content for the new file.",
-        variant: "warning",
+        
       })
       return
     }
@@ -681,21 +642,17 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
         throw new Error(errorData.error || `Error creating ${newContentType}: ${res.statusText}`)
       }
 
-      toast({
-        title: "Success",
-        description: `${newContentType === "file" ? "File" : "Folder"} "${newContentName}" created successfully!`,
-      })
+      toast.success(`${newContentType === "file" ? "File" : "Folder"} "${newContentName}" created successfully!`)
       setIsCreateModalOpen(false)
       setNewContentName("")
       setNewFileContent("")
       setNewContentType(null)
       await refreshRepoContents()
     } catch (error: any) {
-      console.error("Failed to create content:", error)
-      toast({
-        title: "Creation Failed",
+      // console.error("Failed to create content:", error)
+      toast.error( "Creation Failed",{
         description: error.message || `Failed to create ${newContentType}.`,
-        variant: "destructive",
+        
       })
     } finally {
       setIsCreatingContent(false)
@@ -704,19 +661,17 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleDeleteFile = async (file: GitHubContent) => {
     if (!selectedRepo) {
-      toast({
-        title: "No repository selected",
+      toast.warning( "No repository selected",{
         description: "Please select a GitHub repository first.",
-        variant: "warning",
+        
       })
       return
     }
 
     if (!file.sha) {
-      toast({
-        title: "Missing SHA",
+      toast.error( "Missing SHA",{
         description: "Cannot delete file: SHA is missing. Please re-select the file.",
-        variant: "destructive",
+        
       })
       return
     }
@@ -747,19 +702,15 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
         throw new Error(errorData.error || `Error deleting ${fileToDelete.type}: ${res.statusText}`)
       }
 
-      toast({
-        title: "Success",
-        description: `${fileToDelete.type === "file" ? "File" : "Folder"} "${fileToDelete.name}" deleted successfully!`,
-      })
+      toast.success( `${fileToDelete.type === "file" ? "File" : "Folder"} "${fileToDelete.name}" deleted successfully!`)
       setIsDeleteModalOpen(false)
       handleTabClose(fileToDelete.path)
       await refreshRepoContents()
     } catch (error: any) {
-      console.error("Failed to delete content:", error)
-      toast({
-        title: "Deletion Failed",
+      // console.error("Failed to delete content:", error)
+      toast.error( "Deletion Failed",{
         description: error.message || "Failed to delete content.",
-        variant: "destructive",
+        
       })
     } finally {
       setIsDeletingContent(false)
@@ -779,26 +730,23 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleUploadFile = async () => {
     if (!selectedRepo) {
-      toast({
-        title: "No repository selected",
+      toast.warning( "No repository selected",{
         description: "Please select a GitHub repository first.",
-        variant: "warning",
+        
       })
       return
     }
     if (!selectedFileToUpload) {
-      toast({
-        title: "No file selected",
+      toast.warning( "No file selected",{
         description: "Please select a file to upload.",
-        variant: "warning",
+        
       })
       return
     }
     if (!uploadTargetPath.trim()) {
-      toast({
-        title: "Target path required",
+      toast.warning( "Target path required",{
         description: "Please enter the target path for the uploaded file.",
-        variant: "warning",
+        
       })
       return
     }
@@ -840,30 +788,22 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
           throw new Error(errorData.error || `Error uploading file: ${res.statusText}`)
         }
 
-        toast({
-          title: "Success",
-          description: `File "${selectedFileToUpload.name}" uploaded to "${uploadTargetPath}" successfully!`,
-        })
+        toast.success( `File "${selectedFileToUpload.name}" uploaded to "${uploadTargetPath}" successfully!`)
         setIsUploadModalOpen(false)
         setSelectedFileToUpload(null)
         setUploadTargetPath("")
         await refreshRepoContents()
       }
       reader.onerror = (error) => {
-        console.error("FileReader error:", error)
-        toast({
-          title: "Error",
-          description: "Failed to read file content.",
-          variant: "destructive",
-        })
+        // console.error("FileReader error:", error)
+      toast.error("Failed to read file content.")
         setIsUploading(false)
       }
     } catch (error: any) {
-      console.error("Failed to upload file:", error)
-      toast({
-        title: "Upload Failed",
+      // console.error("Failed to upload file:", error)
+      toast.error( "Upload Failed",{
         description: error.message || "Failed to upload file.",
-        variant: "destructive",
+        
       })
     } finally {
       setIsUploading(false)
@@ -878,17 +818,15 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const confirmRename = async () => {
     if (!fileToRename || !selectedRepo || !newRenameName.trim()) {
-      toast({
-        title: "Missing Information",
+      toast.error( "Missing Information",{
         description: "Please select a file and provide a new name.",
-        variant: "warning",
+        
       })
       return
     }
 
     if (fileToRename.name === newRenameName.trim()) {
-      toast({
-        title: "No change",
+      toast.info( "No change",{
         description: "The new name is the same as the old name.",
       })
       setIsRenameModalOpen(false)
@@ -919,10 +857,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
         throw new Error(errorData.error || `Error renaming content: ${res.statusText}`)
       }
 
-      toast({
-        title: "Success",
-        description: `"${fileToRename.name}" renamed to "${newRenameName}" successfully!`,
-      })
+      toast.success(`"${fileToRename.name}" renamed to "${newRenameName}" successfully!`)
       setIsRenameModalOpen(false)
       setOpenTabs((prevTabs) =>
         prevTabs.map((tab) =>
@@ -936,11 +871,10 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       }
       await refreshRepoContents()
     } catch (error: any) {
-      console.error("Failed to rename content:", error)
-      toast({
-        title: "Rename Failed",
+      // console.error("Failed to rename content:", error)
+      toast.error( "Rename Failed",{
         description: error.message || "Failed to rename content.",
-        variant: "destructive",
+        
       })
     } finally {
       setIsRenaming(false)
@@ -951,10 +885,9 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleViewPage = (file: GitHubContent) => {
     if (!gitHubPagesStatus?.isActive || !gitHubPagesStatus.html_url) {
-      toast({
-        title: "GitHub Pages Not Active",
+      toast.info( "GitHub Pages Not Active",{
         description: "GitHub Pages is not active for this repository.",
-        variant: "warning",
+        
       })
       return
     }
@@ -971,10 +904,9 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
 
   const handleLivePreview = useCallback(() => {
     if (!isHtmlFileActive || !gitHubPagesStatus?.isActive || !gitHubPagesStatus.html_url || !activeFile) {
-      toast({
-        title: "Live Preview Not Available",
+      toast.warning( "Live Preview Not Available",{
         description: "Live preview is only available for active HTML files with GitHub Pages enabled.",
-        variant: "warning",
+        
       })
       return
     }

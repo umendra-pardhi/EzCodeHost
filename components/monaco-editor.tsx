@@ -14,7 +14,7 @@ import tsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?url"
 // Configure Monaco Environment globally and only once
 // This ensures the workers are correctly located before any Monaco editor instance is created.
 if (typeof window !== "undefined" && !(self as any).MonacoEnvironment) {
-  console.log("MonacoEditor: Setting up MonacoEnvironment globally.")
+  // console.log("MonacoEditor: Setting up MonacoEnvironment globally.")
   ;(self as any).MonacoEnvironment = {
     getWorkerUrl: (_moduleId: string, label: string) => {
       if (label === "json") {

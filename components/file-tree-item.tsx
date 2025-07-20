@@ -4,7 +4,7 @@ import type React from "react"
 import { useState, useCallback } from "react"
 import { ChevronRight, File, Folder, FolderOpen, Loader2, Trash2, Pencil, ExternalLink } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useToast } from "@/hooks/use-toast"
+import { toast } from "sonner"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,7 +46,7 @@ export const FileTreeItem: React.FC<FileTreeItemProps> = ({
   const [isOpen, setIsOpen] = useState(false)
   const [children, setChildren] = useState<GitHubContent[]>([])
   const [isLoadingChildren, setIsLoadingChildren] = useState(false)
-  const { toast } = useToast()
+
 
   // State for controlling the dropdown menu
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -77,10 +77,8 @@ export const FileTreeItem: React.FC<FileTreeItemProps> = ({
           setChildren(sortedChildren)
         } catch (error: any) {
           console.error(`Failed to fetch contents for ${node.path}:`, error)
-          toast({
-            title: "Error",
+          toast.error("Error",{
             description: error.message || `Failed to fetch contents for ${node.path}.`,
-            variant: "destructive",
           })
         } finally {
           setIsLoadingChildren(false)
