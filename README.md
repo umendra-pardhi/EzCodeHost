@@ -53,12 +53,8 @@ npm install
 npm run dev
 
 
-
-Ensure you have a GitHub OAuth App set up and Vercel token configured in .env.
-
 🔐 Environment Variables
 Create a .env file in the root with:
-
 
 GITHUB_ID=your_github_client_id
 GITHUB_SECRET=your_github_client_secret
