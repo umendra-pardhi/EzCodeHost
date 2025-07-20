@@ -388,8 +388,8 @@ export default function HomePage() {
       >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Create New Repository</DialogTitle>
-            <DialogDescription>Create a new GitHub repository under your account.</DialogDescription>
+            <DialogTitle>Create New Project</DialogTitle>
+            <DialogDescription>Create a new project (GitHub repository) under your account.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
@@ -401,7 +401,7 @@ export default function HomePage() {
                 value={newRepoName}
                 onChange={(e) => setNewRepoName(e.target.value)}
                 className="col-span-3"
-                placeholder="my-new-awesome-repo"
+                placeholder="my-new-awesome-project"
               />
             </div>
             <div className="grid grid-cols-4 items-start gap-4">
@@ -413,7 +413,7 @@ export default function HomePage() {
                 value={newRepoDescription}
                 onChange={(e) => setNewRepoDescription(e.target.value)}
                 className="col-span-3 min-h-[80px]"
-                placeholder="Optional description for your repository"
+                placeholder="Optional description for your project"
               />
             </div>
 
@@ -432,7 +432,7 @@ export default function HomePage() {
               ) : (
                 <FolderPlus className="mr-2 h-4 w-4" />
               )}
-              Create Repository
+              Create Project
             </Button>
           </DialogFooter>
         </DialogContent>
