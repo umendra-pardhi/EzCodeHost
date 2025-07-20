@@ -50,7 +50,7 @@ cd your-repo-name
 npm install
 
 # Start the development server
-npm start
+npm run dev
 
 
 
