@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useEffect } from "react"
+import { useRef, useEffect, useState } from "react"
 import * as monaco from "monaco-editor"
 import { useTheme } from "next-themes" // Import useTheme
 
@@ -44,16 +44,20 @@ interface MonacoEditorProps {
 export default function MonacoEditor({ value, language, onChange }: MonacoEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null)
   const monacoInstance = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
-  const { theme } = useTheme() // Get the current theme
+  const { theme, resolvedTheme } = useTheme() // Get the current theme
+  const [editorTheme, setEditorTheme] = useState("vs-dark");
+
+
 
   useEffect(() => {
-    console.log("MonacoEditor: useEffect - Initializing editor...")
+    // console.log("MonacoEditor: useEffect - Initializing editor...")
+    // console.log(`MonacoEditor: Current theme is ${theme} and resolvedTheme is ${resolvedTheme}`);
     if (editorRef.current) {
       try {
         monacoInstance.current = monaco.editor.create(editorRef.current, {
           value: value,
           language: language,
-          theme: theme == "dark" ? "vs-dark" : "vs-light", // Set theme based on app theme
+          theme: resolvedTheme === "dark" ? "vs-dark" : "vs-light", // Set theme based on app theme
           minimap: { enabled: false },
           automaticLayout: true, // Resizes with parent container
           scrollBeyondLastLine: false,
@@ -65,23 +69,23 @@ export default function MonacoEditor({ value, language, onChange }: MonacoEditor
         monacoInstance.current.onDidChangeModelContent(() => {
           onChange(monacoInstance.current?.getValue())
         })
-        console.log("MonacoEditor: Editor created successfully.")
+        // console.log("MonacoEditor: Editor created successfully.")
       } catch (error) {
-        console.error("MonacoEditor: Error creating editor instance:", error)
+        // console.error("MonacoEditor: Error creating editor instance:", error)
       }
     }
 
     return () => {
-      console.log("MonacoEditor: useEffect cleanup - Disposing editor...")
+      // console.log("MonacoEditor: useEffect cleanup - Disposing editor...")
       monacoInstance.current?.dispose()
     }
-  }, [theme]) // Empty dependency array ensures this runs only once on mount
+  }, []) // Empty dependency array ensures this runs only once on mount
 
   useEffect(() => {
     if (monacoInstance.current) {
-      console.log(
-        `MonacoEditor: Value or language prop changed. New value length: ${value.length}, New language: ${language}`,
-      )
+      // console.log(
+      //   `MonacoEditor: Value or language prop changed. New value length: ${value.length}, New language: ${language}`,
+      // )
       if (monacoInstance.current.getValue() !== value) {
         monacoInstance.current.setValue(value)
       }
@@ -93,8 +97,8 @@ export default function MonacoEditor({ value, language, onChange }: MonacoEditor
   // Effect to update Monaco theme when app theme changes
   useEffect(() => {
     if (monacoInstance.current) {
-      console.log(`MonacoEditor: App theme changed to ${theme}. Updating editor theme.`)
-      monaco.editor.setTheme(theme === "dark" ? "vs-dark" : "vs-light")
+      // console.log(`MonacoEditor: App theme changed to ${theme}. Updating editor theme.`)
+      monaco.editor.setTheme(resolvedTheme === "dark" ? "vs-dark" : "vs-light")
     }
   }, [theme]) // Re-run when 'theme' changes
 
