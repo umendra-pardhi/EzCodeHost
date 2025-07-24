@@ -24,7 +24,7 @@ export async function DELETE(req: NextRequest) {
 
   try {
     const octokit = getOctokit(session.accessToken)
-    const message = `Delete ${path} via v0 editor`
+    const message = `Delete ${path} via EzCodeHost`
 
     // GitHub API for deleting content (files or directories represented by .gitkeep)
     const { status } = await octokit.repos.deleteFile({
@@ -34,8 +34,8 @@ export async function DELETE(req: NextRequest) {
       message,
       sha,
       committer: {
-        name: session.user?.name || "v0 Editor",
-        email: session.user?.email || "v0-editor@example.com",
+        name: session.user?.name || "EzCodeHost",
+        email: session.user?.email || "ezcodehost@gmail.com",
       },
     })
 

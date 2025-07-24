@@ -29,12 +29,12 @@ export async function POST(req: NextRequest) {
   try {
     const octokit = getOctokit(session.accessToken)
     const committer = {
-      name: session.user?.name || "v0 Editor",
-      email: session.user?.email || "v0-editor@example.com",
+      name: session.user?.name || "EzCodeHost",
+      email: session.user?.email || "ezcodehost@gmail.com",
     }
 
     if (type === "file") {
-      const message = `Create file: ${path} via v0 editor`
+      const message = `Create file: ${path} via EzCodeHost`
       const encodedContent = Buffer.from(content).toString("base64")
 
       const { data } = await octokit.repos.createOrUpdateFileContents({
@@ -48,8 +48,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(data)
     } else if (type === "dir") {
       // To create a directory, we create a dummy .gitkeep file inside it
-      const gitkeepPath = `${path}/.gitkeep`
-      const message = `Create directory: ${path} via v0 editor`
+      const gitkeepPath = `${path}/.ezcodehost.gitkeep`
+      const message = `Create directory: ${path} via EzCodeHost`
       const encodedContent = Buffer.from("").toString("base64") // Empty content for .gitkeep
 
       const { data } = await octokit.repos.createOrUpdateFileContents({

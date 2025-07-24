@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const octokit = getOctokit(session.accessToken)
-    const message = sha ? `Update file: ${path} via v0 editor` : `Upload file: ${path} via v0 editor`
+    const message = sha ? `Update file: ${path} via EzCodeHost` : `Upload file: ${path} via EzCodeHost`
     // The content is expected to be base64 encoded from the client
     const encodedContent = content.startsWith("data:") ? content.split(",")[1] : content // Strip data URL prefix if present
 
@@ -36,8 +36,8 @@ export async function POST(req: NextRequest) {
       content: encodedContent,
       sha: sha || undefined, // Pass SHA if updating, otherwise undefined for new file
       committer: {
-        name: session.user?.name || "v0 Editor",
-        email: session.user?.email || "v0-editor@example.com",
+        name: session.user?.name || "EzCodeHost",
+        email: session.user?.email || "ezcodehost@gmail.com",
       },
     })
 

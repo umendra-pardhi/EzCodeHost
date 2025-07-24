@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const octokit = getOctokit(session.accessToken)
-    const message = `Update ${path} via hostify`
+    const message = `Update ${path} via EzCodeHost`
     const encodedContent = Buffer.from(content).toString("base64")
 
     const { data } = await octokit.repos.createOrUpdateFileContents({
@@ -35,8 +35,8 @@ export async function POST(req: NextRequest) {
       content: encodedContent,
       sha, // Required for updating existing files
       committer: {
-        name: session.user?.name || "hostify Editor",
-        email: session.user?.email || "hostify-editor@hostify.com",
+        name: session.user?.name || "EzCodeHost",
+        email: session.user?.email || "ezcodehost@gmail.com",
       },
     })
 

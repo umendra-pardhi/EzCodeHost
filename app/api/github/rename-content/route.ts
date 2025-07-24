@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const octokit = getOctokit(session.accessToken)
-    const message = `Rename ${oldPath} to ${newPath} via v0 editor`
+    const message = `Rename ${oldPath} to ${newPath} via EzCodeHost`
 
     // To rename/move a file, GitHub API requires creating content at the new path
     // with the SHA of the old content, and then deleting the old content.
@@ -38,8 +38,8 @@ export async function POST(req: NextRequest) {
       content: "", // Content is not needed for rename, but required by type. It will be ignored.
       sha, // This SHA refers to the content at oldPath
       committer: {
-        name: session.user?.name || "v0 Editor",
-        email: session.user?.email || "v0-editor@example.com",
+        name: session.user?.name || "EzCodeHost",
+        email: session.user?.email || "ezcodehost@gmail.com",
       },
     })
 
