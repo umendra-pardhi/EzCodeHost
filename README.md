@@ -1,8 +1,6 @@
 # 🚀 EzCodeHost: Beginner-Friendly Code Editor & Hosting Platform
 
-Easy coding. Instant hosting.
-
-Tagline: From code to live in one click.
+## Easy coding. Instant hosting.
 
 EzCodeHost is an all-in-one code editor and hosting platform. Easily create, edit, and manage your projects with a simple interface. Build your code, manage files, and deploy to GitHub Pages or Vercel—all in one place, with just a click.
 
