@@ -360,7 +360,7 @@ export default function EditorPage({ params }: EditorPageProps): ReactElement {
       } finally {
         setIsSaving(false)
         setIsCloseConfirmModalOpen(false) // Close the modal
-        setFileToClose(null) // Clear the file
+        setFileToClose(null) // Clear the file to close
       }
     },
     [selectedRepo, activeTabPath, toast],
